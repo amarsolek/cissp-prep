@@ -112,26 +112,34 @@
       <div class="card level-card" onclick="startExam('entry')">
         <span class="badge entry">Level 1 · Entry</span>
         <h2>Foundations Exam</h2>
-        <p>50 questions drawn at random from a pool of 150 entry-level questions covering all 8 domains — a different exam every attempt.</p>
+        <p>50 questions drawn at random from a pool of 300 entry-level questions covering all 8 domains — a different exam every attempt.</p>
         <br><button class="btn">Start Level 1 →</button>
       </div>
       <div class="card level-card" onclick="startExam('intermediate')">
         <span class="badge inter">Level 2 · Intermediate</span>
         <h2>Practitioner Exam</h2>
-        <p>100 scenario-based questions drawn at random from a pool of 300 — calculations, models, and applied judgment, different every attempt.</p>
+        <p>100 scenario-based questions drawn at random from a pool of 600 — calculations, models, and applied judgment, different every attempt.</p>
         <br><button class="btn">Start Level 2 →</button>
       </div>
-    </div>
-    <div class="card level-card" onclick="startFlash()">
-      <span class="badge" style="background:rgba(167,139,250,.15); color:#a78bfa;">Study Guide</span>
-      <h2>Flashcards — 200 cards</h2>
-      <p>Brush up on key terms, models, formulas, and concepts across all 8 domains. Flip cards, filter by domain, and shuffle. 25 cards per domain.</p>
-      <br><button class="btn">Open Study Guide →</button>
+      <div class="card level-card" onclick="startExam('master')">
+        <span class="badge" style="background:rgba(248,113,113,.15); color:#f87171;">Level 3 · Master</span>
+        <h2>Master Exam</h2>
+        <p>100 advanced scenario questions drawn at random from a pool of 500 — CISO-level judgment calls, tradeoffs, and real-world situations.</p>
+        <br><button class="btn">Start Level 3 →</button>
+      </div>
+      <div class="card level-card" onclick="startFlash()" style="display:flex; flex-direction:column; justify-content:center;">
+        <div>
+        <span class="badge" style="background:rgba(167,139,250,.15); color:#a78bfa;">Study Guide</span>
+        <h2>Flashcards — 500 cards</h2>
+        <p>Brush up on terms, models, formulas, and concepts across all 8 domains. Flip, filter by domain, and shuffle.</p>
+        <br><button class="btn">Open Study Guide →</button>
+        </div>
+      </div>
     </div>
     <div class="card">
       <h2 style="font-size:1.05rem;">How it works</h2>
       <p style="color:var(--muted); font-size:.92rem; margin-top:8px; line-height:1.6;">
-        Every attempt draws a fresh random exam from the question pool (450 questions total), and answer positions shuffle too —
+        Every attempt draws a fresh random exam from the question pool (1,400 questions across three levels), and answer positions shuffle too —
         so you can practice repeatedly without memorizing letters. Submit to see your score, percentage, pie charts of right vs. wrong
         answers by domain, and a personalized summary of which CISSP domains to focus on. Answers are revealed only at the end — just like the real exam.
       </p>
@@ -223,6 +231,7 @@
 </div>
 
 <script src="questions.js"></script>
+<script src="master.js"></script>
 <script src="flashcards.js"></script>
 <script>
 const PASS_MARK = 70;
@@ -242,7 +251,9 @@ let charts = [];
 
 function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
-const EXAM_SIZE = { entry: 50, intermediate: 100 };
+const EXAM_SIZE = { entry: 50, intermediate: 100, master: 100 };
+const POOLS = () => ({ entry: ENTRY_QUESTIONS, intermediate: INTERMEDIATE_QUESTIONS, master: MASTER_QUESTIONS });
+const LEVEL_LABEL = { entry: 'Level 1 · Foundations', intermediate: 'Level 2 · Practitioner', master: 'Level 3 · Master' };
 
 function shuffleChoices(q){
   const order = shuffle([0,1,2,3]);
@@ -251,14 +262,13 @@ function shuffleChoices(q){
 
 function startExam(level){
   currentLevel = level;
-  const pool = level==='entry' ? ENTRY_QUESTIONS : INTERMEDIATE_QUESTIONS;
+  const pool = POOLS()[level];
   // Draw a fresh random exam from the pool, then shuffle each question's answer positions
   questions = shuffle(pool).slice(0, EXAM_SIZE[level]).map(shuffleChoices);
   answers = new Array(questions.length).fill(null);
   idx = 0;
-  document.getElementById('exam-title').textContent = level==='entry'
-    ? 'Level 1 · Foundations (50 random from pool of ' + ENTRY_QUESTIONS.length + ')'
-    : 'Level 2 · Practitioner (100 random from pool of ' + INTERMEDIATE_QUESTIONS.length + ')';
+  document.getElementById('exam-title').textContent =
+    LEVEL_LABEL[level] + ' (' + EXAM_SIZE[level] + ' random from pool of ' + pool.length + ')';
   show('exam');
   renderQ();
 }
@@ -412,7 +422,7 @@ function startFlash(){
   const sel = document.getElementById('fc-filter');
   if(sel.options.length === 0){
     const optAll = document.createElement('option');
-    optAll.value = 'all'; optAll.textContent = 'All domains (200 cards)';
+    optAll.value = 'all'; optAll.textContent = 'All domains (' + FLASHCARDS.length + ' cards)';
     sel.appendChild(optAll);
     Object.keys(DOMAINS).forEach(d=>{
       const n = FLASHCARDS.filter(c=>c.d==d).length;
