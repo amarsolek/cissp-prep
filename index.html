@@ -118,13 +118,13 @@
       <div class="card level-card" onclick="startExam('intermediate')">
         <span class="badge inter">Level 2 · Intermediate</span>
         <h2>Practitioner Exam</h2>
-        <p>100 scenario-based questions drawn at random from a pool of 600 — calculations, models, and applied judgment, different every attempt.</p>
+        <p>50 scenario-based questions drawn at random from a pool of 600 — calculations, models, and applied judgment, different every attempt.</p>
         <br><button class="btn">Start Level 2 →</button>
       </div>
       <div class="card level-card" onclick="startExam('master')">
         <span class="badge" style="background:rgba(248,113,113,.15); color:#f87171;">Level 3 · Master</span>
         <h2>Master Exam</h2>
-        <p>100 advanced scenario questions drawn at random from a pool of 500 — CISO-level judgment calls, tradeoffs, and real-world situations.</p>
+        <p>50 advanced scenario questions drawn at random from a pool of 500 — CISO-level judgment calls, tradeoffs, and real-world situations.</p>
         <br><button class="btn">Start Level 3 →</button>
       </div>
       <div class="card level-card" onclick="startFlash()" style="display:flex; flex-direction:column; justify-content:center;">
@@ -251,7 +251,7 @@ let charts = [];
 
 function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
-const EXAM_SIZE = { entry: 50, intermediate: 100, master: 100 };
+const EXAM_SIZE = { entry: 50, intermediate: 50, master: 50 };
 const POOLS = () => ({ entry: ENTRY_QUESTIONS, intermediate: INTERMEDIATE_QUESTIONS, master: MASTER_QUESTIONS });
 const LEVEL_LABEL = { entry: 'Level 1 · Foundations', intermediate: 'Level 2 · Practitioner', master: 'Level 3 · Master' };
 
