@@ -112,19 +112,19 @@
       <div class="card level-card" onclick="startExam('entry')">
         <span class="badge entry">Level 1 · Entry</span>
         <h2>Foundations Exam</h2>
-        <p>50 questions drawn at random from a pool of 300 entry-level questions covering all 8 domains — a different exam every attempt.</p>
+        <p>25 questions drawn at random from a pool of 300 entry-level questions covering all 8 domains — a different exam every attempt.</p>
         <br><button class="btn">Start Level 1 →</button>
       </div>
       <div class="card level-card" onclick="startExam('intermediate')">
         <span class="badge inter">Level 2 · Intermediate</span>
         <h2>Practitioner Exam</h2>
-        <p>50 scenario-based questions drawn at random from a pool of 600 — calculations, models, and applied judgment, different every attempt.</p>
+        <p>30 scenario-based questions drawn at random from a pool of 600 — calculations, models, and applied judgment, different every attempt.</p>
         <br><button class="btn">Start Level 2 →</button>
       </div>
       <div class="card level-card" onclick="startExam('master')">
         <span class="badge" style="background:rgba(248,113,113,.15); color:#f87171;">Level 3 · Master</span>
         <h2>Master Exam</h2>
-        <p>50 advanced scenario questions drawn at random from a pool of 500 — CISO-level judgment calls, tradeoffs, and real-world situations.</p>
+        <p>30 advanced scenario questions drawn at random from a pool of 500 — CISO-level judgment calls, tradeoffs, and real-world situations.</p>
         <br><button class="btn">Start Level 3 →</button>
       </div>
       <div class="card level-card" onclick="startFlash()" style="display:flex; flex-direction:column; justify-content:center;">
@@ -251,7 +251,7 @@ let charts = [];
 
 function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
-const EXAM_SIZE = { entry: 50, intermediate: 50, master: 50 };
+const EXAM_SIZE = { entry: 25, intermediate: 30, master: 30 };
 const POOLS = () => ({ entry: ENTRY_QUESTIONS, intermediate: INTERMEDIATE_QUESTIONS, master: MASTER_QUESTIONS });
 const LEVEL_LABEL = { entry: 'Level 1 · Foundations', intermediate: 'Level 2 · Practitioner', master: 'Level 3 · Master' };
 

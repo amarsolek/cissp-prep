@@ -4,9 +4,9 @@ Practice exam website for CISSP study, covering all 8 domains.
 
 ## Levels
 
-- **Level 1 — Foundations:** 50 questions drawn randomly per attempt from a pool of 300 entry-level questions
-- **Level 2 — Practitioner:** 50 questions drawn randomly per attempt from a pool of 600 intermediate, scenario-based questions
-- **Level 3 — Master:** 50 questions drawn randomly per attempt from a pool of 500 advanced, CISO-level scenario questions
+- **Level 1 — Foundations:** 25 questions drawn randomly per attempt from a pool of 300 entry-level questions
+- **Level 2 — Practitioner:** 30 questions drawn randomly per attempt from a pool of 600 intermediate, scenario-based questions
+- **Level 3 — Master:** 30 questions drawn randomly per attempt from a pool of 500 advanced, CISO-level scenario questions
 - **Study Guide:** 500 flashcards across all 8 domains with domain filtering, shuffle, and keyboard navigation
 
 Every exam attempt is unique: questions are randomly drawn from the pool, question order shuffles, and answer (A–D) positions shuffle too.
