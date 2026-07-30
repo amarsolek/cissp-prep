@@ -11,6 +11,8 @@ Practice exam website for CISSP study, covering all 8 domains.
 
 Every exam attempt is unique: questions are randomly drawn from the pool, question order shuffles, and answer (A–D) positions shuffle too.
 
+**Balanced draw** (on by default) allocates questions evenly across all 8 domains so per-domain scores stay comparable between attempts. Turning it off gives a purely random draw, where domain coverage varies and a short exam may skip a domain.
+
 ## Features
 
 - Answers revealed only after submitting (exam-style)

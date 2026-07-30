@@ -97,6 +97,19 @@
   .fc-face .fc-hint { position: absolute; bottom: 12px; left: 0; right: 0; font-size: .78rem; color: var(--muted); }
   .fc-nav { display: flex; justify-content: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
   .fc-counter { text-align: center; color: var(--muted); font-size: .9rem; margin-top: 12px; }
+  /* Draw mode toggle */
+  .mode-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 22px; }
+  .mode-text { flex: 1 1 320px; }
+  .mode-text b { display: block; font-size: 1rem; margin-bottom: 4px; }
+  .mode-text small { color: var(--muted); font-size: .88rem; line-height: 1.5; display: block; }
+  .switch { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .switch .track { width: 46px; height: 26px; background: var(--border); border-radius: 999px; transition: background .18s; flex: none; }
+  .switch .track::after { content: ''; display: block; width: 20px; height: 20px; margin: 3px; border-radius: 50%; background: var(--muted); transition: transform .18s, background .18s; }
+  .switch input:checked + .track { background: var(--accent-dark); }
+  .switch input:checked + .track::after { transform: translateX(20px); background: #fff; }
+  .switch .label { font-size: .92rem; font-weight: 600; color: var(--muted); min-width: 74px; }
+  .switch input:checked ~ .label { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -108,6 +121,17 @@
 
   <!-- HOME -->
   <div id="home">
+    <div class="card mode-card">
+      <div class="mode-text">
+        <b>⚖️ Balanced draw</b>
+        <small id="mode-desc">Guarantees an even spread of questions across all 8 domains, so your per-domain scores stay comparable between attempts.</small>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="balanced-toggle" checked onchange="setBalanced(this.checked)">
+        <span class="track"></span>
+        <span class="label" id="mode-state">On</span>
+      </label>
+    </div>
     <div class="level-grid">
       <div class="card level-card" onclick="startExam('entry')">
         <span class="badge entry">Level 1 · Entry</span>
@@ -139,8 +163,9 @@
     <div class="card">
       <h2 style="font-size:1.05rem;">How it works</h2>
       <p style="color:var(--muted); font-size:.92rem; margin-top:8px; line-height:1.6;">
-        Every attempt draws a fresh random exam from the question pool (1,400 questions across three levels), and answer positions shuffle too —
-        so you can practice repeatedly without memorizing letters. Submit to see your score, percentage, pie charts of right vs. wrong
+        Every attempt draws a fresh exam from the question pool (1,400 questions across three levels), and answer positions shuffle too —
+        so you can practice repeatedly without memorizing letters. Leave <b>balanced draw</b> on for even domain coverage and comparable
+        per-domain scores; switch it off for a purely random draw. Submit to see your score, percentage, pie charts of right vs. wrong
         answers by domain, and a personalized summary of which CISSP domains to focus on. Answers are revealed only at the end — just like the real exam.
       </p>
     </div>
@@ -260,15 +285,54 @@ function shuffleChoices(q){
   return { d:q.d, q:q.q, c:order.map(i=>q.c[i]), a:order.indexOf(q.a), e:q.e };
 }
 
+// ---------- Draw modes ----------
+let balancedDraw = true;
+
+function setBalanced(on){
+  balancedDraw = on;
+  document.getElementById('mode-state').textContent = on ? 'On' : 'Off';
+  document.getElementById('mode-desc').textContent = on
+    ? 'Guarantees an even spread of questions across all 8 domains, so your per-domain scores stay comparable between attempts.'
+    : 'Draws purely at random from the pool. Domain coverage varies by attempt, and a short exam may miss a domain entirely.';
+}
+
+// Even allocation across the 8 domains; any remainder is distributed to random domains
+function domainQuota(total){
+  const domains = Object.keys(DOMAINS);
+  const base = Math.floor(total / domains.length);
+  const quota = {};
+  domains.forEach(d => quota[d] = base);
+  shuffle(domains).slice(0, total % domains.length).forEach(d => quota[d]++);
+  return quota;
+}
+
+function drawBalanced(pool, total){
+  const quota = domainQuota(total);
+  let picked = [], shortfall = 0;
+  Object.keys(quota).forEach(d => {
+    const inDomain = shuffle(pool.filter(q => String(q.d) === String(d)));
+    picked = picked.concat(inDomain.slice(0, quota[d]));
+    shortfall += Math.max(0, quota[d] - inDomain.length);
+  });
+  // If any domain lacked enough questions, top up randomly from what's left
+  if (shortfall > 0) {
+    const used = new Set(picked.map(q => q.q));
+    picked = picked.concat(shuffle(pool.filter(q => !used.has(q.q))).slice(0, shortfall));
+  }
+  return shuffle(picked);
+}
+
 function startExam(level){
   currentLevel = level;
   const pool = POOLS()[level];
-  // Draw a fresh random exam from the pool, then shuffle each question's answer positions
-  questions = shuffle(pool).slice(0, EXAM_SIZE[level]).map(shuffleChoices);
+  const size = EXAM_SIZE[level];
+  // Draw a fresh exam, then shuffle each question's answer positions
+  const drawn = balancedDraw ? drawBalanced(pool, size) : shuffle(pool).slice(0, size);
+  questions = drawn.map(shuffleChoices);
   answers = new Array(questions.length).fill(null);
   idx = 0;
   document.getElementById('exam-title').textContent =
-    LEVEL_LABEL[level] + ' (' + EXAM_SIZE[level] + ' random from pool of ' + pool.length + ')';
+    LEVEL_LABEL[level] + ' (' + size + (balancedDraw ? ' balanced' : ' random') + ' from pool of ' + pool.length + ')';
   show('exam');
   renderQ();
 }
