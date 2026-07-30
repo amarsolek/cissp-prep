@@ -286,15 +286,30 @@ function shuffleChoices(q){
 }
 
 // ---------- Draw modes ----------
+const PREF_KEY = 'cisspPrep.balancedDraw';
 let balancedDraw = true;
 
-function setBalanced(on){
+// Storage may be unavailable (private mode, blocked cookies) — degrade gracefully
+function readPref(){
+  try { const v = localStorage.getItem(PREF_KEY); return v === null ? true : v === 'true'; }
+  catch (e) { return true; }
+}
+function writePref(on){
+  try { localStorage.setItem(PREF_KEY, String(on)); } catch (e) { /* preference simply won't persist */ }
+}
+
+function setBalanced(on, persist){
   balancedDraw = on;
+  if (persist !== false) writePref(on);
+  document.getElementById('balanced-toggle').checked = on;
   document.getElementById('mode-state').textContent = on ? 'On' : 'Off';
   document.getElementById('mode-desc').textContent = on
     ? 'Guarantees an even spread of questions across all 8 domains, so your per-domain scores stay comparable between attempts.'
     : 'Draws purely at random from the pool. Domain coverage varies by attempt, and a short exam may miss a domain entirely.';
 }
+
+// Restore the saved preference on load
+setBalanced(readPref(), false);
 
 // Even allocation across the 8 domains; any remainder is distributed to random domains
 function domainQuota(total){
